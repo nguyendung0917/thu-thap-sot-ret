@@ -322,7 +322,15 @@ function dung(b, tuCache) {
   (b.saved || []).forEach(r => { saved[String(r.stt)] = r; });
   LS.set('phieu', saved);
   if (!tuCache) { online = true; dongBo = 'xong'; }
-  if (!me) askName(); else { render(); if (!tuCache) guiHangCho(); }
+  if (!me) { bangSanSang(); askName(); } else { render(); if (!tuCache) guiHangCho(); }
+}
+function bangSanSang() {
+  /* da tai xong du lieu nhung chua co ten nguoi nhap -> dung de chu "dang tai" */
+  const n = document.getElementById('pg-n'), l = document.getElementById('pg-l'),
+    b = document.getElementById('pg-b');
+  if (n) n.textContent = D ? String(D.cases.length) : '—';
+  if (l) l.textContent = 'ca — mời nhập tên';
+  if (b) b.style.width = '0%';
 }
 function loi() {
   main.replaceChildren(E('div', { cls: 'empty' }, [
