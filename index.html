@@ -814,8 +814,8 @@ function sumView() {
     E('button', { cls: 'btn ghost', txt: 'Tải lại từ hệ thống',
       onclick: () => { thongbao('Đang tải lại…'); boot(); } })]));
   out.push(E('div', { cls: 'note', txt: 'Mỗi phiếu bấm Lưu là ghi thẳng vào bảng tính '
-    + 'Google của chủ nhiệm đề tài, kèm tên người nhập và thời điểm. Máy hỏng hay đổi máy '
-    + 'đều không mất số liệu. Mất sóng thì phiếu nằm chờ và tự gửi khi có mạng lại.' }));
+    + 'Google của chủ nhiệm đề tài, kèm tên người nhập và thời điểm. '
+    + 'Mất sóng thì phiếu nằm chờ và tự gửi khi có mạng lại.' }));
   return out;
 }
 
@@ -854,7 +854,7 @@ function askName() {
     E('div', { cls: 'note', style: 'margin-top:14px' }, [
       E('b', { txt: 'Số liệu lưu ở đâu: ' }),
       E('span', { txt: 'mỗi lần bấm Lưu, phiếu đi thẳng lên bảng tính Google của chủ '
-        + 'nhiệm đề tài. Máy hỏng hay đổi máy cũng không mất.' })])]));
+        + 'nhiệm đề tài.' })])]));
   setTimeout(() => inp.focus(), 100);
 }
 /* Ket noi voi Google: doc bang JSONP, ghi bang POST.
