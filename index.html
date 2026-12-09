@@ -301,17 +301,36 @@ let q = '', fy = 'all', fs = 'all', fsp = 'all', fdt = 'all', fcd = 'all',
   shown = 80, infoEl = null;
 
 /* ---------- tải dữ liệu ---------- */
+let dongHoTai = null;
+function dangTai(txt, choThuLai) {
+  const el = document.getElementById('tai-tt');
+  if (el) { el.textContent = txt; return; }
+  main.replaceChildren(E('div', { cls: 'card', style: 'padding:18px;margin-top:10px' }, [
+    E('div', { cls: 'eyebrow', txt: 'Đang tải số liệu' }),
+    E('p', { id: 'tai-tt', style: 'margin:8px 0 0;font-size:14px', txt: txt }),
+    choThuLai ? E('button', { cls: 'btn', style: 'margin-top:14px;width:100%',
+      txt: 'Thử lại', onclick: () => boot() }) : null]));
+}
 function boot() {
   me = LS.get('nguoinhap', '') || '';
   pending = LS.get('pending', {});
   const cache = LS.get('bundle', null);
   if (cache) { dung(cache, true); }
-  gas('getBundle').then(b => { LS.set('bundle', b); dung(b, false); })
+  else {
+    dangTai('Đang tải 560 ca từ hệ thống. Lần đầu mở trên mạng 3G/4G có thể mất 30–60 giây, '
+      + 'anh/chị vui lòng chờ và giữ màn hình sáng.', false);
+    clearTimeout(dongHoTai);
+    dongHoTai = setTimeout(() => dangTai('Vẫn đang tải… Mạng đang chậm. Nếu quá 2 phút, '
+      + 'hãy bấm Thử lại, hoặc chuyển sang wifi rồi mở lại.', true), 30000);
+  }
+  gas('getBundle').then(b => { clearTimeout(dongHoTai); LS.set('bundle', b); dung(b, false); })
     .catch(err => {
+      clearTimeout(dongHoTai);
       online = false;
-      if (!D) baoLoi('Khong tai duoc danh sach ca benh: '
-        + ((err && (err.message || err)) || 'khong ro'));
-      else render();
+      if (!D) {
+        dangTai('Chưa tải được số liệu (' + ((err && (err.message || err)) || 'không rõ')
+          + '). Kiểm tra mạng rồi bấm Thử lại.', true);
+      } else render();
     });
 }
 function dung(b, tuCache) {
@@ -940,7 +959,7 @@ function gui(rec) {
     .then((at) => { if (!at) throw new Error('chua len duoc he thong'); return at; });
 }
 function gas(fn, arg) {
-  if (fn === 'getBundle') return jsonp('bundle', '', 120);
+  if (fn === 'getBundle') return jsonp('bundle', '', 180);
   if (fn === 'nextStt') return jsonp('next', '&base=' + encodeURIComponent(arg), 30);
   if (fn === 'saveCase') return gui(arg);
   return Promise.reject(new Error('fn?'));
