@@ -600,11 +600,11 @@ function redraw(lst) {
       fcd !== 'all' ? fcd : null, fdt !== 'all' ? fdt : null,
       fs !== 'all' ? ({ todo: 'chưa nhập', part: 'đang nhập', done: 'đã đủ' })[fs] : null]
       .filter(Boolean).join(' · ');
-    info.replaceChildren(
+    info.replaceChildren(...[
       E('span', { txt: hits.length + ' ca' + (lab ? '  ·  ' + lab : '') }),
       on ? E('button', { txt: 'Bỏ lọc', onclick: () => {
         fy = 'all'; fsp = 'all'; fdt = 'all'; fcd = 'all'; fs = 'all'; q = '';
-        shown = 80; render(); } }) : null);
+        shown = 80; render(); } }) : null].filter(Boolean));
   }
   lst.replaceChildren();
   if (!hits.length) {
