@@ -320,7 +320,7 @@ function dung(b, tuCache) {
   SEC = D.sections;
   saved = {};
   (b.saved || []).forEach(r => { saved[String(r.stt)] = r; });
-  LS.set('phieu', saved);
+  /* KHONG ghi de kho 'goc' - do la ban sao nguyen ven truoc khi gui len may chu */
   if (!tuCache) { online = true; dongBo = 'xong'; }
   if (!me) { bangSanSang(); askName(); } else { render(); if (!tuCache) guiHangCho(); }
 }
@@ -810,6 +810,21 @@ function sumView() {
   t2.append(tb2);
   out.push(E('div', { cls: 'card tw' }, [t2]));
 
+  const ds = soatKhoiPhuc();
+  if (ds.length) {
+    const st = E('div', { cls: 'tiny', style: 'margin-top:8px;font-weight:600',
+      txt: 'Máy này giữ bản gốc của ' + ds.length + ' phiếu đang bị lỗi trên hệ thống.' });
+    out.push(E('div', { cls: 'banner', style: 'margin-top:14px' }, [
+      E('div', { cls: 'ic', txt: '!' }),
+      E('div', { style: 'flex:1;min-width:0' }, [
+        E('b', { txt: 'Khôi phục số liệu bị lỗi định dạng' }),
+        E('span', { txt: 'Hệ thống đã đổi một số số thập phân thành ngày tháng. '
+          + 'Máy này còn giữ bản gốc — bấm nút để gửi lại cho đúng.' }),
+        st]),
+      E('button', { cls: 'btn', style: 'padding:8px 14px;font-size:13px',
+        txt: 'Khôi phục ' + ds.length + ' phiếu',
+        onclick: (ev) => { ev.currentTarget.disabled = true; chayKhoiPhuc(ds, st); } })]));
+  }
   out.push(E('div', { style: 'margin-top:14px' }, [
     E('button', { cls: 'btn ghost', txt: 'Tải lại từ hệ thống',
       onclick: () => { thongbao('Đang tải lại…'); boot(); } })]));
@@ -819,6 +834,43 @@ function sumView() {
   return out;
 }
 
+
+/* ---------- khoi phuc so lieu bi Sheets doi thanh ngay ---------- */
+const LA_NGAY = (i, v) => !['10', '24', '26'].includes(String(i))
+  && /^20\d\d-\d\d-\d\d$/.test(String(v));
+function banLocal() {
+  const a = LS.get('phieu', {}) || {}, b = LS.get('goc', {}) || {};
+  return Object.assign({}, a, b);
+}
+function demHong(v) {
+  return Object.keys(v || {}).filter(i => v[i] !== '' && LA_NGAY(i, v[i])).length;
+}
+function soatKhoiPhuc() {
+  const loc = banLocal(), ds = [];
+  Object.keys(loc).forEach(k => {
+    const rec = loc[k]; if (!rec || !rec.v) return;
+    const sv = saved[k];
+    const hongTrenHT = sv && sv.v ? demHong(sv.v) : 0;
+    const hongTrongMay = demHong(rec.v);
+    if (hongTrenHT > 0 && hongTrongMay === 0) ds.push({ k: k, rec: rec, so: hongTrenHT });
+  });
+  return ds;
+}
+function chayKhoiPhuc(ds, el) {
+  let i = 0, ok = 0, loi = 0;
+  const buoc = () => {
+    if (i >= ds.length) {
+      el.textContent = 'Xong: khôi phục ' + ok + ' phiếu' + (loi ? ', lỗi ' + loi : '')
+        + '. Bấm "Tải lại từ hệ thống" để kiểm tra.';
+      return;
+    }
+    const x = ds[i];
+    el.textContent = 'Đang gửi lại phiếu ' + (i + 1) + '/' + ds.length + ' (ca ' + x.k + ')…';
+    gui(x.rec).then(() => { ok++; }).catch(() => { loi++; })
+      .then(() => { i++; setTimeout(buoc, 400); });
+  };
+  buoc();
+}
 function baoLoi(msg) {
   try {
     main.replaceChildren(E('div', { cls: 'card', style: 'padding:16px;margin-top:10px' }, [
@@ -917,7 +969,8 @@ function save() {
   dirty = false; setStatus();
   gas('saveCase', rec).then(() => {
     saved[k] = rec; delete pending[k];
-    LS.set('pending', pending); LS.set('phieu', saved); online = true;
+    const kho = LS.get('goc', {}); kho[k] = rec; LS.set('goc', kho);
+    LS.set('pending', pending); online = true;
     if (b) { b.disabled = false; b.textContent = 'Đã gửi lên ✓';
       setTimeout(() => { if (b) b.textContent = 'Lưu phiếu'; }, 1800); }
     setProgress(); setStatus();
