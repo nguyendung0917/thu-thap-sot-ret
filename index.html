@@ -356,7 +356,7 @@ function loi() {
     E('b', { txt: 'Chưa tải được danh sách ca bệnh' }),
     E('div', { cls: 'tiny', txt: 'Kiểm tra kết nối mạng rồi mở lại trang.' })]));
 }
-boot();
+/* boot() duoc goi o cuoi script: moi khai bao const/let phai khoi tao xong truoc */
 
 /* ---------- tiến độ ---------- */
 const entryIds = () => D.fields.map(f => f.i);
@@ -1035,6 +1035,8 @@ function thongbao(t) {
   document.body.append(el); setTimeout(() => el.remove(), 4500);
 }
 
+/* ---------- khoi dong (phai o cuoi cung) ---------- */
+boot();
 </script>
 </body>
 </html>
